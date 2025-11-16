@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ПЛАН 0-1-2: Ресурсы и Безопасность (Чистая Версия)</title>
+    <!-- Подключаем Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Иконки Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Шрифт Inter для четкости -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Глобальные Стили: Яркость и Градиенты --- */
+        :root {
+            /* Градиенты */
+            --gradient-primary: linear-gradient(90deg, #17D2BB 0%, #00B4D8 100%); /* Бирюзовый - Голубой */
+            --gradient-accent: linear-gradient(45deg, #FF69B4 0%, #FF8C00 100%); /* Малиновый - Оранжевый */
+            
+            /* Цвета */
+            --color-text-dark: #1F2937; /* Серый почти черный */
+            --color-bg-light: #F0F9FF; /* Очень светлый голубоватый фон */
+            --color-card-bg: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--color-bg-light);
+            color: var(--color-text-dark);
+            line-height: 1.6;
+            background-image: linear-gradient(180deg, #F0F9FF 0%, #F8FAFС 100%);
+        }
+
+        /* --- Эффект "Плавучей" Карточки (Soft Lift) --- */
+        .soft-lift {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: 1px solid #E5E7EB;
+        }
+        .soft-lift:hover {
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.12);
+            transform: translateY(-5px);
+        }
+
+        /* --- Кнопка с Градиентной Заливкой --- */
+        .btn-gradient {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 0.8rem 2.5rem;
+            font-weight: 800;
+            border-radius: 9999px; /* Pill shape */
+            box-shadow: 0 8px 25px rgba(0, 180, 216, 0.4);
+            transition: all 0.3s ease-in-out;
+            border: none;
+            white-space: nowrap; /* Важно для мобильных устройств */
+        }
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(0, 180, 216, 0.6);
+            filter: brightness(1.1);
+        }
+
+        /* --- Градиентный Текст (для заголовков) --- */
+        .gradient-text {
+            background-image: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent; /* Fallback for non-Webkit browsers */
+        }
+        
+        /* --- Активная Карточка Сценариев (Свечение) --- */
+        .scenario-card.active {
+            border: 2px solid #00B4D8;
+            background-color: #E0F7FA;
+            box-shadow: 0 0 15px rgba(0, 180, 216, 0.4);
+        }
+
+        /* --- Визуальный Разделитель (Фазы) --- */
+        .phase-card {
+            background-color: var(--color-card-bg);
+            border-radius: 16px;
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .phase-number {
+            font-size: 6rem; /* Huge number */
+            font-weight: 900;
+            line-height: 1;
+            position: absolute;
+            top: 5px; 
+            right: 15px; 
+            background-image: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0.1;
+            z-index: 0;
+            transform: rotate(-10deg);
+        }
+
+        /* Адаптивное открытие контента */
+        .card-content {
+            transition: max-height 0.6s ease-in-out, opacity 0.6s ease-in-out;
+            overflow: hidden;
+            opacity: 0;
+            max-height: 0;
+            padding-top: 0;
+        }
+        .scenario-card.active .card-content {
+            opacity: 1;
+            padding-top: 1rem;
+            max-height: 300px; /* Достаточно большое число */
+        }
+
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- 1. Навигация (Clean Header) -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-lg border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-20">
+            
+            <!-- Левая часть: Логотип, Имя и Класс -->
+            <div class="flex items-center space-x-6">
+                 <a href="#hero" class="text-3xl font-black tracking-tighter text-gray-800">
+                    <i class="fas fa-satellite-dish mr-2 gradient-text"></i> ПЛАН "0-1-2"
+                </a>
+                <!-- Персонализация -->
+                <div class="text-sm text-gray-600 border-l pl-4 hidden sm:block">
+                    <div class="font-bold text-gray-800">Тамир Басиров</div>
+                    <div class="text-xs">Класс: 8Д</div>
+                </div>
+            </div>
+            
+            <!-- Правая часть: Кнопка -->
+            <a href="#emergency" class="btn-gradient text-sm shadow-xl shadow-cyan-300/60 p-3 px-5">
+                К ТРЕНИРОВКЕ
+            </a>
+        </div>
+    </header>
+
+    <!-- 2. Главный раздел (HERO) -->
+    <section id="hero" class="py-24 md:py-36 text-center bg-white">
+        <div class="max-w-5xl mx-auto px-6">
+            <h1 class="text-6xl sm:text-7xl lg:text-8xl font-black mb-6 leading-none tracking-tight">
+                КЛАССНЫЙ ЧАС:
+                <span class="gradient-text block mt-2">ЦИФРОВАЯ ГОТОВНОСТЬ</span>
+            </h1>
+            <p class="text-xl sm:text-2xl text-gray-600 mb-12 max-w-4xl mx-auto font-medium">
+                Научитесь принимать **быстрые и рациональные** решения в кризис, используя принципы структурированного плана и финансового контроля.
+            </p>
+            <a href="#emergency" class="btn-gradient inline-flex items-center shadow-xl shadow-cyan-300/60">
+                НАЧАТЬ ТРЕНИРОВКУ <i class="fas fa-rocket ml-3 text-xl"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- 3. Секция: Типы Экстренных Ситуаций (GRID WIDGET) -->
+    <section id="emergency" class="py-20 md:py-24 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl lg:text-5xl text-center font-extrabold mb-16 text-gray-800">
+                СЦЕНАРИИ ЭКСТРЕННОЙ СИТУАЦИИ
+            </h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                
+                <div class="scenario-card soft-lift p-6 rounded-2xl cursor-pointer bg-white" onclick="toggleCard(this)">
+                    <i class="fas fa-fire text-4xl mb-3" style="color: #FF8C00;"></i>
+                    <h3 class="text-xl font-extrabold mb-2 text-gray-900">ПОЖАР (ОГОНЬ)</h3>
+                    <p class="text-sm text-gray-500">Опасность дыма, блокировка путей.</p>
+                    <div class="card-content">
+                        <ul class="space-y-1 text-sm font-medium text-gray-700 mt-2 list-none p-0">
+                            <li><i class="fas fa-arrow-right mr-2 text-orange-500"></i> Ползите к выходу, используя нижние слои воздуха.</li>
+                            <li><i class="fas fa-arrow-right mr-2 text-orange-500"></i> Немедленно позвонить 112.</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="scenario-card soft-lift p-6 rounded-2xl cursor-pointer bg-white" onclick="toggleCard(this)">
+                    <i class="fas fa-water text-4xl mb-3 text-blue-500"></i>
+                    <h3 class="text-xl font-extrabold mb-2 text-gray-900">НАВОДНЕНИЕ (ВОДА)</h3>
+                    <p class="text-sm text-gray-500">Быстрое прибытие, отключение коммуникаций.</p>
+                    <div class="card-content">
+                        <ul class="space-y-1 text-sm font-medium text-gray-700 mt-2 list-none p-0">
+                            <li><i class="fas fa-arrow-right mr-2 text-blue-500"></i> Подняться на самую высокую точку.</li>
+                            <li><i class="fas fa-arrow-right mr-2 text-blue-500"></i> Отключить газ и электричество.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="scenario-card soft-lift p-6 rounded-2xl cursor-pointer bg-white" onclick="toggleCard(this)">
+                    <i class="fas fa-house-crack text-4xl mb-3 text-yellow-500"></i>
+                    <h3 class="text-xl font-extrabold mb-2 text-gray-900">ЗЕМЛЕТРЯСЕНИЕ (КОЛЛАПС)</h3>
+                    <p class="text-sm text-gray-500">Обрушения и разрушения конструкций.</p>
+                    <div class="card-content">
+                        <ul class="space-y-1 text-sm font-medium text-gray-700 mt-2 list-none p-0">
+                            <li><i class="fas fa-arrow-right mr-2 text-yellow-500"></i> Спрятаться в "Треугольнике жизни".</li>
+                            <li><i class="fas fa-arrow-right mr-2 text-yellow-500"></i> Не использовать лифт и лестницы.</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="scenario-card soft-lift p-6 rounded-2xl cursor-pointer bg-white" onclick="toggleCard(this)">
+                    <i class="fas fa-gas-pump text-4xl mb-3" style="color: #FF69B4;"></i>
+                    <h3 class="text-xl font-extrabold mb-2 text-gray-900">АВАРИИ (ХИМ./ГАЗ)</h3>
+                    <p class="text-sm text-gray-500">Утечки, поражение дыхательных путей.</p>
+                    <div class="card-content">
+                        <ul class="space-y-1 text-sm font-medium text-gray-700 mt-2 list-none p-0">
+                            <li><i class="fas fa-arrow-right mr-2 text-pink-500"></i> Герметизировать помещение.</li>
+                            <li><i class="fas fa-arrow-right mr-2 text-pink-500"></i> Двигаться перпендикулярно направлению ветра.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Секция: 3 Фазы Действия (Numbered Steps) -->
+    <section id="safety" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl lg:text-5xl text-center font-extrabold mb-16 text-gray-800">
+                ПЛАН 0-1-2: 3 КЛЮЧЕВЫЕ ФАЗЫ
+            </h2>
+            
+            <div class="grid lg:grid-cols-3 gap-8">
+                
+                <!-- Фаза 0: Оценка -->
+                <div class="phase-card soft-lift">
+                    <span class="phase-number">0</span>
+                    <i class="fas fa-stopwatch text-5xl mb-4" style="color: #FF8C00;"></i>
+                    <h3 class="text-2xl font-black mb-2 pt-2 text-gray-800">ФАЗА 0: ОСТАНОВКА</h3>
+                    <p class="text-base text-gray-600 font-medium z-10 relative">
+                        **0 секунд паники.** Сначала примите факт ситуации. **Оцените угрозу:** откуда идет опасность и куда двигаться. Это экономит время.
+                    </p>
+                </div>
+
+                <!-- Фаза 1: Сбор -->
+                <div class="phase-card soft-lift">
+                    <span class="phase-number">1</span>
+                    <i class="fas fa-walking text-5xl mb-4" style="color: #17D2BB;"></i>
+                    <h3 class="text-2xl font-black mb-2 pt-2 text-gray-800">ФАЗА 1: 60 СЕКУНД</h3>
+                    <p class="text-base text-gray-600 font-medium z-10 relative">
+                        **1 минута на сбор.** Захватите тревожный рюкзак (созданный заранее). Не пытайтесь спасти имущество. Двигайтесь к точке сбора.
+                    </p>
+                </div>
+                
+                <!-- Фаза 2: Действие -->
+                <div class="phase-card soft-lift">
+                    <span class="phase-number">2</span>
+                    <i class="fas fa-map-marker-alt text-5xl mb-4" style="color: #FF69B4;"></i>
+                    <h3 class="text-2xl font-black mb-2 pt-2 text-gray-800">ФАЗА 2: ВЫЖИВАНИЕ</h3>
+                    <p class="text-base text-gray-600 font-medium z-10 relative">
+                        **2 часа автономности.** Достигните безопасной зоны. Экономьте ресурсы, поддерживайте связь, ждите официальных инструкций.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 5. Секция: Практический Чеклист (WIDGET) -->
+    <section id="items" class="py-20 md:py-24 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-6">
+             <h2 class="text-4xl lg:text-5xl text-center font-extrabold mb-12 text-gray-800">
+                ПРАКТИЧЕСКИЙ ЧЕКЛИСТ
+            </h2>
+            <div class="max-w-4xl mx-auto p-8 soft-lift rounded-2xl bg-white border-l-8" style="border-image: var(--gradient-primary) 1;">
+                <h3 class="text-2xl font-bold mb-5 flex items-center text-gray-800">
+                    <i class="fas fa-list-check mr-3" style="color: #00B4D8;"></i> Состав Тревожного Рюкзака
+                </h3>
+                
+                <div class="grid md:grid-cols-2 gap-x-8 gap-y-5 text-lg">
+                    <div class="flex items-start space-x-3 group">
+                        <input type="checkbox" id="item1" class="w-6 h-6 mt-1 rounded-md text-cyan-500 border-gray-300 focus:ring-cyan-500 bg-gray-100">
+                        <label for="item1" class="font-medium text-gray-700 group-hover:text-gray-900 transition">Копии документов</label>
+                    </div>
+                    <div class="flex items-start space-x-3 group">
+                        <input type="checkbox" id="item2" class="w-6 h-6 mt-1 rounded-md text-cyan-500 border-gray-300 focus:ring-cyan-500 bg-gray-100">
+                        <label for="item2" class="font-medium text-gray-700 group-hover:text-gray-900 transition">Запас воды (минимум 3л)</label>
+                    </div>
+                    <div class="flex items-start space-x-3 group">
+                        <input type="checkbox" id="item3" class="w-6 h-6 mt-1 rounded-md text-cyan-500 border-gray-300 focus:ring-cyan-500 bg-gray-100">
+                        <label for="item3" class="font-medium text-gray-700 group-hover:text-gray-900 transition">Фонарик + Powerbank</label>
+                    </div>
+                    <div class="flex items-start space-x-3 group">
+                        <input type="checkbox" id="item4" class="w-6 h-6 mt-1 rounded-md text-cyan-500 border-gray-300 focus:ring-cyan-500 bg-gray-100">
+                        <label for="item4" class="font-medium text-gray-700 group-hover:text-gray-900 transition">Расширенная аптечка</label>
+                    </div>
+                    <div class="flex items-start space-x-3 group">
+                        <input type="checkbox" id="item5" class="w-6 h-6 mt-1 rounded-md text-cyan-500 border-gray-300 focus:ring-cyan-500 bg-gray-100">
+                        <label for="item5" class="font-medium text-gray-700 group-hover:text-gray-900 transition">Наличные и карта</label>
+                    </div>
+                    <div class="flex items-start space-x-3 group">
+                        <input type="checkbox" id="item6" class="w-6 h-6 mt-1 rounded-md text-cyan-500 border-gray-300 focus:ring-cyan-500 bg-gray-100">
+                        <label for="item6" class="font-medium text-gray-700 group-hover:text-gray-900 transition">Защитные маски/респираторы</label>
+                    </div>
+                </div>
+                <button onclick="clearChecklist()" class="mt-8 text-sm font-bold p-3 px-6 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition shadow-md">
+                    <i class="fas fa-trash-can mr-2"></i> Очистить Прогресс
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Секция: Калькулятор Ресурсов (WIDGET с Диаграммой) -->
+    <section id="economy" class="py-20 md:py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl lg:text-5xl text-center font-extrabold mb-16 text-gray-800">
+                КОНТРОЛЬ РЕСУРСОВ (3 ДНЯ)
+            </h2>
+
+            <!-- Основной контейнер с градиентным бордером -->
+            <div class="max-w-4xl mx-auto p-10 soft-lift rounded-3xl bg-gray-50 border-4 border-transparent" style="border-image: var(--gradient-accent) 1; border-style: solid;">
+                <p class="mb-8 text-center text-gray-600 font-medium text-lg">
+                    Спланируйте свои ресурсы на 72 часа. (У.Е. = Условная Единица, для простоты расчетов).
+                </p>
+                
+                <div class="grid md:grid-cols-2 gap-10">
+                    
+                    <!-- Колонка 1: Ввод данных -->
+                    <div class="space-y-6">
+                        <!-- Доход (Начальный Запас) -->
+                        <div class="bg-white p-4 rounded-xl shadow-lg border-l-4 border-cyan-500">
+                            <label for="income" class="font-bold text-lg text-cyan-700 block mb-1">
+                                <i class="fas fa-money-bill-wave mr-2"></i> Начальный Капитал (У.Е.):
+                            </label>
+                            <input type="number" id="income" value="4500" min="0" class="w-full p-2 border-2 border-cyan-300 rounded-lg text-xl font-extrabold focus:border-cyan-500 transition">
+                        </div>
+
+                        <h4 class="font-bold mt-4 mb-3 text-xl border-b-2 pb-2 text-gray-800 gradient-text">
+                            <i class="fas fa-cart-arrow-down mr-2" style="color: #FF69B4;"></i> Обязательные Расходы (3 Дня):
+                        </h4>
+                        
+                        <!-- Расходы -->
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center p-3 bg-white rounded-lg shadow-md border-r-4 border-blue-400">
+                                <label for="exp-water" class="font-medium flex items-center text-gray-700">Вода и Гигиена:</label>
+                                <input type="number" id="exp-water" value="700" min="0" class="w-24 p-1 border border-gray-300 rounded-lg text-right font-medium">
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-white rounded-lg shadow-md border-r-4 border-orange-400">
+                                <label for="exp-food" class="font-medium flex items-center text-gray-700">Еда (Непортящиеся):</label>
+                                <input type="number" id="exp-food" value="1000" min="0" class="w-24 p-1 border border-gray-300 rounded-lg text-right font-medium">
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-white rounded-lg shadow-md border-r-4 border-pink-400">
+                                <label for="exp-powerbank" class="font-medium flex items-center text-gray-700">Зарядка и Связь:</label>
+                                <input type="number" id="exp-powerbank" value="1200" min="0" class="w-24 p-1 border border-gray-300 rounded-lg text-right font-medium">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Колонка 2: Визуализация (Диаграмма) -->
+                    <div class="flex flex-col justify-center items-center p-4 bg-white rounded-2xl soft-lift">
+                        <h4 class="font-black mb-6 text-xl text-center text-gray-800">
+                            <i class="fas fa-chart-pie mr-2" style="color: #FF69B4;"></i> ТЕКУЩИЙ БАЛАНС
+                        </h4>
+                        <!-- Canvas для диаграммы -->
+                        <canvas id="budget-chart" width="220" height="220" class="shadow-xl rounded-full border-4 border-gray-100"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Результат и Действия -->
+                <div class="mt-10">
+                    <div id="budget-result" class="text-center p-6 rounded-xl font-extrabold text-2xl shadow-xl transition-all duration-500">
+                        (Результат расчета появится здесь)
+                    </div>
+                    <div class="flex justify-center mt-6">
+                         <button onclick="calculateBudget(); showFeedback('План ресурсов обновлен.', true)" class="btn-gradient text-base shadow-blue-500/50">
+                            <i class="fas fa-cogs mr-2"></i> Обновить Расчет
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Футер и Заключение (Dark Footer) -->
+    <footer class="bg-gray-800 text-white py-12 mt-10">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <h3 class="text-3xl font-extrabold mb-4 tracking-wider gradient-text">ГОТОВНОСТЬ 100%</h3>
+            <p class="font-medium opacity-70 max-w-2xl mx-auto text-sm">
+                Помните: знание — ваш главный ресурс. Проект создан для освоения принципов рационального действия в кризисных ситуациях.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Кастомное сообщение об обратной связи (Feedback System) -->
+    <div id="feedback-message" class="fixed bottom-8 right-8 z-[100] p-4 rounded-lg shadow-2xl opacity-0 transform translate-y-10 transition duration-300 hidden font-bold"></div>
+
+    <!-- 8. JavaScript Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. Логика интерактивных карточек (Типы ЧС) ---
+            window.toggleCard = (cardElement) => {
+                const content = cardElement.querySelector('.card-content');
+                const isActive = cardElement.classList.contains('active');
+                
+                // Сброс всех карточек
+                document.querySelectorAll('.scenario-card').forEach(otherCard => {
+                    otherCard.classList.remove('active');
+                    const otherContent = otherCard.querySelector('.card-content');
+                    if (otherContent) {
+                         otherContent.style.maxHeight = '0';
+                    }
+                });
+                
+                if (!isActive) {
+                    // Активация выбранной
+                    content.style.maxHeight = content.scrollHeight + 30 + "px"; 
+                    cardElement.classList.add('active');
+                }
+            };
+            
+            // --- 2. Кастомное сообщение об обратной связи ---
+            const feedbackDiv = document.getElementById('feedback-message');
+            
+            window.showFeedback = (message, isSuccess) => {
+                feedbackDiv.textContent = message;
+                feedbackDiv.className = `fixed bottom-8 right-8 z-[100] p-4 rounded-lg shadow-2xl transition duration-300 transform opacity-100 translate-y-0 font-bold ${isSuccess ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`;
+                feedbackDiv.classList.remove('hidden');
+
+                setTimeout(() => {
+                    feedbackDiv.classList.add('opacity-0', 'translate-y-10');
+                    setTimeout(() => feedbackDiv.classList.add('hidden'), 300);
+                }, 3500);
+            }
+            
+            // --- 3. Логика очистки чеклиста (используем localStorage для сохранения прогресса, если он есть) ---
+            window.clearChecklist = () => {
+                document.querySelectorAll('#items input[type="checkbox"]').forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+                showFeedback("Чеклист очищен! Пора начать сбор заново.", true);
+            };
+
+            // --- 4. Логика мини-калькулятора бюджета (Диаграмма) ---
+            const incomeInput = document.getElementById('income');
+            const expWaterInput = document.getElementById('exp-water');
+            const expFoodInput = document.getElementById('exp-food');
+            const expPowerbankInput = document.getElementById('exp-powerbank');
+            const resultDiv = document.getElementById('budget-result');
+            const canvas = document.getElementById('budget-chart');
+            const ctx = canvas ? canvas.getContext('2d') : null;
+            
+            const drawChart = (income, expenses) => {
+                if (!ctx) return;
+
+                const center = canvas.width / 2;
+                const radius = canvas.width / 2 - 10; 
+                
+                const totalResource = income + expenses;
+                
+                let incomeRatio = 0; 
+                let expenseRatio = 0;
+                
+                if (totalResource > 0) {
+                    incomeRatio = income / totalResource;
+                    expenseRatio = expenses / totalResource;
+                } else if (income > 0) {
+                    incomeRatio = 1;
+                } else if (expenses > 0) {
+                    expenseRatio = 1;
+                }
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                let startAngle = 0;
+                let endAngle = 0;
+
+                // 1. Рисуем Расходы (Малиново-Оранжевый Градиент)
+                const expenseGradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                expenseGradient.addColorStop(0, '#FF69B4');
+                expenseGradient.addColorStop(1, '#FF8C00');
+                
+                endAngle = startAngle + (expenseRatio * 2 * Math.PI);
+                ctx.beginPath();
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = expenseGradient; 
+                ctx.fill();
+                startAngle = endAngle;
+
+                // 2. Рисуем Доход (Бирюзово-Голубой Градиент)
+                const incomeGradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                incomeGradient.addColorStop(0, '#17D2BB');
+                incomeGradient.addColorStop(1, '#00B4D8');
+                
+                endAngle = startAngle + (incomeRatio * 2 * Math.PI);
+                ctx.beginPath();
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = incomeGradient; 
+                ctx.fill();
+                
+                // Рисуем центральный круг (эффект "пончика")
+                ctx.beginPath();
+                ctx.arc(center, center, radius * 0.45, 0, 2 * Math.PI);
+                ctx.fillStyle = 'white';
+                ctx.fill();
+                
+                // Выводим результат
+                const netBudget = income - expenses;
+
+                ctx.font = '24px Inter';
+                ctx.fillStyle = netBudget >= 0 ? '#10B981' : '#EF4444'; // Яркий зеленый/красный
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                const text = netBudget >= 0 ? `+${(netBudget).toFixed(0)}` : `${(netBudget).toFixed(0)}`;
+                ctx.fillText(text, center, center - 10);
+                
+                ctx.font = '14px Inter';
+                ctx.fillStyle = '#4B5563';
+                ctx.fillText('БАЛАНС УЕ', center, center + 15);
+            };
+
+            window.calculateBudget = () => {
+                const income = parseFloat(incomeInput.value) || 0;
+                const expWater = parseFloat(expWaterInput.value) || 0;
+                const expFood = parseFloat(expFoodInput.value) || 0;
+                const expPowerbank = parseFloat(expPowerbankInput.value) || 0;
+                
+                const expenses = expWater + expFood + expPowerbank;
+                const netBudget = income - expenses;
+
+                drawChart(income, expenses); // Обновляем диаграмму
+
+                if (resultDiv) {
+                    let resultClass, message;
+
+                    if (netBudget >= 0) {
+                        resultClass = 'bg-gradient-to-r from-green-300 to-green-500 text-white shadow-green-500/40';
+                        message = `<i class="fas fa-check-circle mr-3"></i> **ПЛАН ВЫПОЛНЕН!** Остаток: **+${netBudget.toFixed(0)}** У.Е.`;
+                    } else {
+                        resultClass = 'bg-gradient-to-r from-red-400 to-red-600 text-white shadow-red-500/40';
+                        message = `<i class="fas fa-exclamation-triangle mr-3"></i> **ДЕФИЦИТ!** Перерасход: **${Math.abs(netBudget).toFixed(0)}** У.Е.`;
+                    }
+                    
+                    resultDiv.className = `text-center p-6 rounded-xl font-extrabold text-2xl shadow-xl transition-all duration-500 ${resultClass}`;
+                    resultDiv.innerHTML = message;
+                }
+            };
+
+            // Слушатели событий
+            [incomeInput, expWaterInput, expFoodInput, expPowerbankInput].forEach(input => {
+                if (input) input.addEventListener('input', calculateBudget);
+            });
+            
+            // Инициализация
+            calculateBudget(); 
+        });
+    </script>
+</body>
+</html>
